@@ -3,9 +3,8 @@ package com.tss.employee_service.service.impl;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.reactive.function.client.WebClient;
 
 import com.tss.employee_service.dto.DepartmentDto;
 import com.tss.employee_service.dto.EmployeeApiResponse;
@@ -17,12 +16,13 @@ import com.tss.employee_service.service.EmployeeService;
 
 import lombok.RequiredArgsConstructor;
 
-	@Service
-	@RequiredArgsConstructor
+@Service
+@RequiredArgsConstructor
 public class EmployeeServiceImpl implements EmployeeService {
 
     private final EmployeeRepository employeeRepository;
-    private final RestTemplate restTemplate;
+//    private final RestTemplate restTemplate;
+    private final WebClient webClient;
 
     @Override
     public EmployeeResponseDto createEmployee(EmployeeRequestDto requestDto) {
@@ -46,18 +46,29 @@ public class EmployeeServiceImpl implements EmployeeService {
         // Step 1: Find employee
         Employee employee = employeeRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Employee not found with ID: " + id));
-        
-        // Step 2: Call department service (port 8082)
-        ResponseEntity<DepartmentDto> departmentResponse = restTemplate.getForEntity(
-                "http://localhost:8081/deptservice/departments/" + employee.getDeptId(),
-                DepartmentDto.class
-        );
+
+//        // Step 2 (Option 1): Using RestTemplate
+//        ResponseEntity<DepartmentDto> departmentResponse = restTemplate.getForEntity(
+//                "http://localhost:8081/deptservice/departments/" + employee.getDeptId(),
+//                DepartmentDto.class
+//        );
+
+        // Step 2 (Option 2): Using WebClient
+        DepartmentDto departmentWebClient = webClient
+                .get()
+                .uri("http://localhost:8081/deptservice/departments/" + employee.getDeptId())
+                .retrieve()
+                .bodyToMono(DepartmentDto.class)
+                .block(); // Waits synchronously for the response
 
         // Step 3: Build combined response
         EmployeeApiResponse response = new EmployeeApiResponse();
         response.setEmployee(mapToResponseDto(employee));
-        response.setDepartment(departmentResponse.getBody());
-        
+
+        // Choose which one you want to return
+        response.setDepartment(departmentWebClient); // using WebClient
+        // response.setDepartment(departmentResponse.getBody()); // or use RestTemplate
+
         return response;
     }
 
