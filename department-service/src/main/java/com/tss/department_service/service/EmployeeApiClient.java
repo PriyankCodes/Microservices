@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import com.tss.department_service.dto.EmployeeDto;
 
-@FeignClient(url = "http://localhost:8080", value = "employee-service")
+@FeignClient(name = "employee-service")
 public interface EmployeeApiClient {
 
 	@GetMapping("/empservice/-employees/department/{deptId}")
