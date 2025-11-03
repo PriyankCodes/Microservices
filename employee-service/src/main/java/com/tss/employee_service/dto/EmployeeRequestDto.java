@@ -1,11 +1,14 @@
 package com.tss.employee_service.dto;
 
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
-@NoArgsConstructor
 @AllArgsConstructor
+@NoArgsConstructor
 public class EmployeeRequestDto {
     private String name;
     private double salary;
+    private Long deptId;
 }
