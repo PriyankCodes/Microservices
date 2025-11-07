@@ -12,6 +12,7 @@ import com.tss.department_service.dto.DepartmentRequestDto;
 import com.tss.department_service.dto.DepartmentResponseDto;
 import com.tss.department_service.dto.EmployeeDto;
 import com.tss.department_service.entity.Department;
+import com.tss.department_service.exception.ResourceNotFoundException;
 import com.tss.department_service.repo.DepartmentRepository;
 import com.tss.department_service.service.DepartmentService;
 import com.tss.department_service.service.EmployeeApiClient;
@@ -38,7 +39,7 @@ public class DepartmentServiceImpl implements DepartmentService {
     @Override
     public DepartmentResponseDto getDepartmentById(long id) {
         Department department = departmentRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Department not found with ID: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Department", "id", id));
         return mapToResponse(department);
     }
 
@@ -50,7 +51,7 @@ public class DepartmentServiceImpl implements DepartmentService {
     public DepartmentApiResponse getDepartmentWithEmployees(long deptId) {
         // 🔹 1️⃣ Fetch department details from local DB
         Department department = departmentRepository.findById(deptId)
-                .orElseThrow(() -> new RuntimeException("Department not found with ID: " + deptId));
+                .orElseThrow(() -> new ResourceNotFoundException("Department", "id", deptId));
 
         // 🔹 2️⃣ Call Employee Service to fetch employees of this department
 //        List<EmployeeDto> employees = webClient.get()
@@ -72,9 +73,23 @@ public class DepartmentServiceImpl implements DepartmentService {
 
     @Override
     public void updateEmployeeDepartment(long empId, long deptId) {
+        // ✅ Step 1: Verify Department exists
     	Department department = departmentRepository.findById(deptId)
-                .orElseThrow(() -> new RuntimeException("Department not found with ID: " + deptId));
+                .orElseThrow(() -> new ResourceNotFoundException("Department", "id", deptId));
     	
+        // ✅ Step 2: Verify Employee exists by calling Employee Service
+        try {
+            EmployeeDto employee = empClient.getEmployeeById(empId);
+            if (employee == null) {
+                throw new ResourceNotFoundException("Employee", "id", empId);
+            }
+        } catch (feign.FeignException.NotFound e) {
+            throw new ResourceNotFoundException("Employee", "id", empId);
+        } catch (Exception e) {
+            throw new ResourceNotFoundException("Employee not found with id: " + empId);
+        }
+
+        // ✅ Step 3: Update employee's department via Employee Service
         try {
             webClient.put()
                     .uri(uriBuilder -> uriBuilder

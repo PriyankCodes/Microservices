@@ -13,6 +13,7 @@ public interface EmployeeApiClient {
 	@GetMapping("/empservice/-employees/department/{deptId}")
 	public List<EmployeeDto> getEmployeesByDepartment(@PathVariable Long deptId);
 	
-	
+	@GetMapping("/empservice/-employees/{empId}")
+	public EmployeeDto getEmployeeById(@PathVariable Long empId);
 
 }

@@ -13,6 +13,7 @@ import com.tss.employee_service.dto.EmployeeApiResponse;
 import com.tss.employee_service.dto.EmployeeRequestDto;
 import com.tss.employee_service.dto.EmployeeResponseDto;
 import com.tss.employee_service.entity.Employee;
+import com.tss.employee_service.exception.ResourceNotFoundException;
 import com.tss.employee_service.repo.EmployeeRepository;
 import com.tss.employee_service.service.DepartmentApiClient;
 import com.tss.employee_service.service.EmployeeService;
@@ -68,7 +69,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Override
     public EmployeeApiResponse getEmployeeById(long id) {
         Employee employee = employeeRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Employee not found with ID: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Employee", "id", id));
 
 //        DepartmentDto department = webClient.get()
 //                .uri("http://localhost:8081/deptservice/departments/" + employee.getDeptId())
@@ -99,9 +100,23 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     @Override
     public EmployeeResponseDto updateEmployeeDepartment(Long empId, Long deptId) {
+        // ✅ Step 1: Verify Employee exists
         Employee employee = employeeRepository.findById(empId)
-                .orElseThrow(() -> new RuntimeException("Employee not found with ID: " + empId));
+                .orElseThrow(() -> new ResourceNotFoundException("Employee", "id", empId));
 
+        // ✅ Step 2: Verify Department exists via Feign Client
+        try {
+            DepartmentDto department = deptClient.getDepartment(deptId);
+            if (department == null) {
+                throw new ResourceNotFoundException("Department", "id", deptId);
+            }
+        } catch (feign.FeignException.NotFound e) {
+            throw new ResourceNotFoundException("Department", "id", deptId);
+        } catch (Exception e) {
+            throw new ResourceNotFoundException("Department not found with id: " + deptId);
+        }
+
+        // ✅ Step 3: Update employee's department
         employee.setDeptId(deptId);
         Employee updatedEmployee = employeeRepository.save(employee);
 
