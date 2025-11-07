@@ -1,6 +1,5 @@
-package com.tss.api_gateway.filter;
+package com.tss.api_gateway.security;
 
-import com.tss.api_gateway.security.JwtTokenProvider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
