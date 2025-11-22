@@ -2,6 +2,7 @@ package com.tss.department_service.controller;
 
 import java.util.List;
 
+import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -15,6 +16,8 @@ import lombok.RequiredArgsConstructor;
 @RestController
 @RequestMapping("/deptservice/departments")
 @RequiredArgsConstructor
+@RefreshScope
+
 public class DepartmentController {
 
     private final DepartmentService departmentService;

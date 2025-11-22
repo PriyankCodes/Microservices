@@ -26,15 +26,20 @@ public class DataInitializer implements CommandLineRunner {
 
         log.info("Initializing database with test users...");
 
-        // Create user: harshad
-        User harshad = new User();
-        harshad.setUsername("harshad");
-        harshad.setPassword(passwordEncoder.encode("harshad123"));
-        harshad.setEmail("harshad@example.com");
-        userRepository.save(harshad);
-        log.info("Created user: harshad");
+        User priyank = new User();
+        priyank.setUsername("priyank");
+        priyank.setPassword(passwordEncoder.encode("priyank123"));
+        priyank.setEmail("priyank@example.com");
+        userRepository.save(priyank);
+        log.info("Created user: priyank");
 
-        // Create user: ashish
+        User rishit = new User();
+        rishit.setUsername("rishit");
+        rishit.setPassword(passwordEncoder.encode("rishit123"));
+        rishit.setEmail("rishit@example.com");
+        userRepository.save(rishit);
+        log.info("Created user: rishit");
+
         User ashish = new User();
         ashish.setUsername("ashish");
         ashish.setPassword(passwordEncoder.encode("ashish123"));
@@ -42,18 +47,7 @@ public class DataInitializer implements CommandLineRunner {
         userRepository.save(ashish);
         log.info("Created user: ashish");
 
-        // Create user: mahek_panda
-        User mahekPanda = new User();
-        mahekPanda.setUsername("mahek_panda");
-        mahekPanda.setPassword(passwordEncoder.encode("mahek123"));
-        mahekPanda.setEmail("mahek.panda@example.com");
-        userRepository.save(mahekPanda);
-        log.info("Created user: mahek_panda");
-
-        log.info("Database initialization completed successfully!");
-        log.info("Test users created with default passwords:");
-        log.info("  - harshad / harshad123");
-        log.info("  - ashish / ashish123");
-        log.info("  - mahek_panda / mahek123");
+      
+      
     }
 }
